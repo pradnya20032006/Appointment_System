@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Appointment System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>✨ Appointment Booking System</h1>
+
+<div class="card">
+  <h2>👤 Add User</h2>
+  <input id="fname" placeholder="First Name">
+  <input id="lname" placeholder="Last Name">
+  <button onclick="addUser()">Add User</button>
+</div>
+
+<div class="card">
+  <h2>🧑‍⚕️ Add Provider</h2>
+  <input id="pname" placeholder="Provider Name">
+  <input id="ptype" placeholder="Service Type">
+  <button onclick="addProvider()">Add Provider</button>
+</div>
+
+<div class="card">
+  <h2>📅 Book Appointment</h2>
+  <input id="uid" placeholder="User ID">
+  <input id="pid" placeholder="Provider ID">
+  <input type="date" id="date">
+  <input type="time" id="time">
+  <button onclick="book()">Book</button>
+</div>
+
+<div class="card">
+  <h2>📋 Appointments</h2>
+  <ul id="list"></ul>
+</div>
+
+<script>
+async function addUser() {
+  await fetch('http://localhost:3000/user', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      fname: fname.value,
+      mname: "",
+      lname: lname.value,
+      gender: "",
+      address: "",
+      email: ""
+    })
+  });
+
+  alert("User Added 🎉");
+
+  fname.value = "";
+  lname.value = "";
+
+  load(); // refresh UI
+}
+
+async function addProvider() {
+  await fetch('http://localhost:3000/provider', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name: pname.value,
+      service_type: ptype.value,
+      specialization: "",
+      email: "",
+      availability: "",
+      verification_status: "verified"
+    })
+  });
+
+  alert("Provider Added 🧑‍⚕️");
+
+  pname.value = "";
+  ptype.value = "";
+
+  load(); // refresh UI
+}
+
+async function book() {
+  await fetch('http://localhost:3000/appointment', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      user_id: uid.value,
+      provider_id: pid.value,
+      date: date.value,
+      time: time.value,
+      status: "Booked"
+    })
+  });
+
+  alert("Appointment Booked ✅");
+
+  uid.value = "";
+  pid.value = "";
+  date.value = "";
+  time.value = "";
+
+  load();
+}
+
+async function load() {
+  const res = await fetch('http://localhost:3000/appointments');
+  const data = await res.json();
+
+  list.innerHTML = "";
+
+  data.forEach(a => {
+    list.innerHTML += `
+      <li>
+        👤 ${a.user_id} → 🧑‍⚕️ ${a.provider_id} 
+        <br>📅 ${a.date} ⏰ ${a.time}
+        <button onclick="del(${a.a_id})">❌</button>
+      </li>`;
+  });
+}
+
+async function del(id) {
+  await fetch(`http://localhost:3000/appointment/${id}`, {
+    method: 'DELETE'
+  });
+  load();
+}
+
+load();
+</script>
+
+</body>
+</html>
